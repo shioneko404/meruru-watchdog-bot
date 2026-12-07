@@ -1,0 +1,27 @@
+{
+  "logChannelId": "",
+  "alertRoleId": "",
+  "checkIntervalSeconds": 30,
+  "crashLoopThreshold": 3,
+  "offlineAlertMinutes": 5,
+  "_hosts說明": "每台主機上跑哪些 bot（pm2 名稱）。每隻梅露露看守清單裡的「下一台」主機，最後一台看守第一台。搬家或新增主機時要更新，而且每台主機上的梅露露都要用同一份 config.json。",
+  "hosts": {
+    "主機A": [
+      "bot-1",
+      "bot-2"
+    ],
+    "主機B": [
+      "bot-3"
+    ]
+  },
+  "ignoreProcesses": [
+    "meruru-bot"
+  ],
+  "botUserIds": {
+    "bot-1": "機器人1的使用者ID",
+    "bot-2": "機器人2的使用者ID",
+    "bot-3": "機器人3的使用者ID"
+  },
+  "_silentProcesses說明": "劇情裡不會死的角色（典獄長、看守）：照樣自動重啟，但不發治療、倒下、回來的通知。",
+  "silentProcesses": []
+}
