@@ -1,6 +1,8 @@
 'use strict';
 
 require('dotenv').config();
+// 魔女聊天的共用設定（Gemini 金鑰等）放在另一個檔案，.env 的 WITCH_CHAT_ENV 指向它
+if (process.env.WITCH_CHAT_ENV) require('dotenv').config({ path: process.env.WITCH_CHAT_ENV });
 const os = require('os');
 const pm2 = require('pm2');
 const {
@@ -23,11 +25,16 @@ const MERURU_COLOR = 0x9fe1cb;
 const HOST = process.env.MERURU_HOST?.trim() || os.hostname();
 const WATCHED_HOST = watchedHost(config.hosts, HOST);
 
+const { createWitchChat } = require('./lib/witchChat');
+
+// 魔女聊天：有填 Gemini 金鑰才要求 GuildMessages＋MessageContent（被 @ 或回覆時讀對話）
+const chatOn = Boolean(process.env.GEMINI_CHAT_API_KEY);
 const client = new Client({
   // GuildPresences 是特權 intent（Developer Portal 要開 Presence Intent），
   // 用來看「別台主機上的 bot」在 Discord 上是不是在線。
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildPresences],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildPresences, ...(chatOn ? [GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] : [])],
 });
+const chat = createWitchChat(client, { dir: __dirname });
 
 // --- メルル 的口吻（膽小、易哭、關心他人的療癒系）------------------------
 function pick(a) {
@@ -409,6 +416,11 @@ client.on('interactionCreate', async (interaction) => {
   } catch (err) {
     console.error('/meruru status 失敗：', err.code || err.message);
   }
+});
+
+// --- 魔女聊天（只在開放的伺服器、被 @ 或被回覆時）------------------------------
+client.on('messageCreate', (message) => {
+  chat.handle(message);
 });
 
 client.once('clientReady', async () => {
