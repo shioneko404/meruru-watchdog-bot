@@ -6,5 +6,6 @@
   "actionRate": 0.3,
   "shortRate": 0.35,
   "longRate": 0.15,
-  "emojiRate": 0.15
+  "emojiRate": 0.15,
+  "healer": true
 }
